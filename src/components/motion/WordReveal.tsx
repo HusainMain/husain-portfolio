@@ -13,8 +13,8 @@ interface WordRevealProps {
   children: ReactNode;
   className?: string;
   /**
-   * When provided, the animation waits until this flips true (brand transition
-   * hand-off). Undefined means the reveal is driven purely by scroll.
+   * When provided, the animation waits until this flips true. Undefined means
+   * the reveal is driven purely by scroll.
    */
   started?: boolean;
   /** Pin the text while the words light. On by default. */

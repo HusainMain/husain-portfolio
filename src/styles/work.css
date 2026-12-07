@@ -156,7 +156,12 @@
   /* ---- Architecture diagram interactive nodes ---- */
   .diagram-node {
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
-    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    .diagram-node {
+      cursor: default;
+    }
   }
   .diagram-node:hover {
     transform: translateY(-1px);

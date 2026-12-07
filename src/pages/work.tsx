@@ -2,12 +2,10 @@ import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { projects } from "../content/projects";
 import { Rule } from "../components/ui/Rule";
-import { BrandTransition } from "../components/motion/BrandTransition";
 import { FadeIn } from "../components/motion/FadeIn";
 import { Parallax } from "../components/motion/Parallax";
 import { TextReveal } from "../components/motion/TextReveal";
 import { CaseSection } from "../components/work/CaseSection";
-import { useBrandReveal } from "../lib/brandReveal";
 import { usePageMeta } from "../lib/meta";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -43,11 +41,10 @@ const railListVariants = {
 /**
  * /work — numbered editorial index (SITE_MAP.md §6). Same document grammar as
  * the case-study pages: kicker rule, frame-aligned header, hairline sections.
- * Phase 6: hero gated on the global first-visit brand transition; the right
- * contextual block ("what kind of work is collected here") draws its divider
- * then reveals its lines (md+; tablet parallax at 50%, mobile stacks below the
- * hero copy); project rows reveal 01 → 04 with a small stagger; rows respond
- * to hover/focus with a restrained lift, title nudge and arrow.
+ * The right contextual block ("what kind of work is collected here") draws its
+ * divider then reveals its lines (md+; tablet parallax at 50%, mobile stacks
+ * below the hero copy); project rows reveal 01 → 04 with a small stagger; rows
+ * respond to hover/focus with a restrained lift, title nudge and arrow.
  */
 export default function WorkPage() {
   usePageMeta({
@@ -58,31 +55,30 @@ export default function WorkPage() {
   });
 
   const reduce = useReducedMotion();
-  const { brandVisible, heroStarted, handleHero, handleComplete } = useBrandReveal();
 
-  const railShown = heroStarted && !reduce;
+  const railShown = !reduce;
 
   return (
     <>
       <section className="case-meta bg-canvas pt-[72px] max-md:pt-[60px]">
         <div className="grid-frame items-start">
           <div className="col-span-4 py-12 md:col-span-5 md:py-16 lg:col-span-8 lg:py-20">
-            <FadeIn started={heroStarted} delay={0} duration={0.4} y={0}>
+            <FadeIn started delay={0} duration={0.4} y={0}>
               <span aria-hidden="true" className="case-kicker-rule" />
             </FadeIn>
-            <FadeIn started={heroStarted} delay={0.1} duration={0.45} y={8}>
+            <FadeIn started delay={0.1} duration={0.45} y={8}>
               <p className="text-mono-label mt-6 text-orange-deep">INDEX</p>
             </FadeIn>
             <TextReveal
               as="h1"
-              started={heroStarted}
+              started
               delay={0.2}
               duration={0.55}
               className="case-title mt-4 text-navy-900"
             >
               Work
             </TextReveal>
-            <FadeIn started={heroStarted} delay={0.36} duration={0.6} y={16}>
+            <FadeIn started delay={0.36} duration={0.6} y={16}>
               <p className="text-lead mt-5 max-w-[55ch] text-muted">
                 Five studies that reflect how I design, build, and ship
                 software — four products and one dataset.
@@ -200,10 +196,6 @@ export default function WorkPage() {
           ))}
         </motion.ul>
       </CaseSection>
-
-      {brandVisible && (
-        <BrandTransition onHero={handleHero} onComplete={handleComplete} />
-      )}
     </>
   );
 }

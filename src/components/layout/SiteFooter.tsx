@@ -41,10 +41,12 @@ export function SiteFooter({ entrance = false }: { entrance?: boolean }) {
         </div>
 
         <div className="col-span-12 my-4 flex justify-center md:col-span-8 lg:col-span-12">
-          <Mascot
-            directions="/mascots/sheep-directions-300.webp"
-            reactions="/mascots/sheep-reactions-300.webp"
-          />
+          <div className="footer-mascot">
+            <Mascot
+              directions="/mascots/sheep-directions-300.webp"
+              reactions="/mascots/sheep-reactions-300.webp"
+            />
+          </div>
         </div>
 
         <div className="col-span-12 my-4 md:col-span-8 lg:col-span-12">

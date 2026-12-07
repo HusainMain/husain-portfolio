@@ -13,6 +13,14 @@ const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const INTERACTIVE_SELECTOR =
   "[data-cursor-pull], a, button, [role='button']";
 
+/* Magnetic pull configuration */
+const MAGNET_RADIUS = 80;     // px - distance at which pull begins
+const MAGNET_STRENGTH = 0.22; // 0-1 - how strongly cursor pulls to center
+
+/* Click ripple configuration */
+const RIPPLE_DURATION = 450;  // ms
+const RIPPLE_MAX_SCALE = 3.2; // max scale of ripple ring
+
 /* Mouse-only affordance: touch devices report coarse pointers and must never see it. */
 function hasFinePointer(): boolean {
   return typeof window !== "undefined" && window.matchMedia(FINE_POINTER_QUERY).matches;
@@ -81,6 +89,7 @@ export function CustomCursor() {
     let visible = false;
     let active = false;
     let rafId = 0;
+    let magnetTarget: { x: number; y: number } | null = null;
 
     const applyCursorStyle = () => {
       const color = active ? "var(--color-orange-deep)" : "var(--color-navy-900)";
@@ -95,6 +104,20 @@ export function CustomCursor() {
     };
 
     const render = () => {
+      /* --- Magnetic pull: if near an interactive element, pull toward its center --- */
+      if (magnetTarget) {
+        const dx = magnetTarget.x - target.x;
+        const dy = magnetTarget.y - target.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < MAGNET_RADIUS && dist > 0) {
+          const pull = (1 - dist / MAGNET_RADIUS) * MAGNET_STRENGTH;
+          target.x += dx * pull;
+          target.y += dy * pull;
+        } else if (dist >= MAGNET_RADIUS) {
+          magnetTarget = null;
+        }
+      }
+
       current.x += (target.x - current.x) * 0.18;
       current.y += (target.y - current.y) * 0.18;
 
@@ -127,6 +150,20 @@ export function CustomCursor() {
     const onMove = (event: MouseEvent) => {
       target.x = event.clientX;
       target.y = event.clientY;
+
+      /* --- Magnetic pull: find nearest interactive element --- */
+      const el = document.elementFromPoint(event.clientX, event.clientY);
+      const interactive = el?.closest(INTERACTIVE_SELECTOR) as HTMLElement | null;
+      if (interactive) {
+        const rect = interactive.getBoundingClientRect();
+        magnetTarget = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      } else {
+        magnetTarget = null;
+      }
+
       if (!visible) {
         visible = true;
         cursor.style.display = "block";
@@ -141,6 +178,47 @@ export function CustomCursor() {
       trails.forEach((t) => (t.style.display = "none"));
       cancelAnimationFrame(rafId);
       rafId = 0;
+    };
+
+    /* --- Click ripple: expanding ring on mousedown --- */
+    const createRipple = (x: number, y: number) => {
+      const ripple = document.createElement("div");
+      ripple.setAttribute("aria-hidden", "true");
+      Object.assign(ripple.style, {
+        position: "fixed",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${BALL_SIZE * 2}px`,
+        height: `${BALL_SIZE * 2}px`,
+        border: `2px solid var(--color-orange-deep)`,
+        borderRadius: "50%",
+        pointerEvents: "none",
+        zIndex: "9997",
+        transform: "translate(-50%, -50%) scale(0)",
+        willChange: "transform, opacity",
+        opacity: "0.6",
+      });
+      document.body.appendChild(ripple);
+
+      const start = performance.now();
+      const animate = (now: number) => {
+        const progress = Math.min((now - start) / RIPPLE_DURATION, 1);
+        const ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        const scale = ease * RIPPLE_MAX_SCALE;
+        const opacity = 0.6 * (1 - ease);
+        ripple.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        ripple.style.opacity = String(opacity);
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          ripple.remove();
+        }
+      };
+      requestAnimationFrame(animate);
+    };
+
+    const onMouseDown = () => {
+      createRipple(current.x, current.y);
     };
 
     /* Activates over any interactive element. mouseover/mouseout bubble, so a
@@ -168,6 +246,7 @@ export function CustomCursor() {
     window.addEventListener("mouseleave", onLeaveWindow);
     window.addEventListener("mouseover", onMouseOver);
     window.addEventListener("mouseout", onMouseOut);
+    window.addEventListener("mousedown", onMouseDown);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -175,6 +254,7 @@ export function CustomCursor() {
       window.removeEventListener("mouseleave", onLeaveWindow);
       window.removeEventListener("mouseover", onMouseOver);
       window.removeEventListener("mouseout", onMouseOut);
+      window.removeEventListener("mousedown", onMouseDown);
       trails.forEach((t) => t.remove());
       cursor.remove();
     };

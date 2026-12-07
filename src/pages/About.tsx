@@ -1,19 +1,12 @@
 import { AboutIntro } from "../components/about/AboutIntro";
 import { FactsRow } from "../components/about/FactsRow";
 import { PathSection } from "../components/about/PathSection";
-import { BrandTransition } from "../components/motion/BrandTransition";
-import { useBrandReveal } from "../lib/brandReveal";
 import { usePageMeta } from "../lib/meta";
 
 /**
  * /about — who I am (intro + system flow), profile facts, and the dated path
  * of the work through to what comes next. No biography beyond the approved
  * owner facts; the engineering process lives on /engineering.
- *
- * The global one-shot brand transition (Phase 6) participates here with the
- * same sessionStorage gate as the homepage, so it plays only on the very
- * first page visited per session and never replays on navigation. Reduced
- * motion skips it entirely and the hero renders immediately.
  */
 export default function AboutPage() {
   usePageMeta({
@@ -23,16 +16,11 @@ export default function AboutPage() {
     path: "/about",
   });
 
-  const { brandVisible, heroStarted, handleHero, handleComplete } = useBrandReveal();
-
   return (
     <>
-      <AboutIntro started={heroStarted} />
+      <AboutIntro />
       <FactsRow />
       <PathSection />
-      {brandVisible && (
-        <BrandTransition onHero={handleHero} onComplete={handleComplete} />
-      )}
     </>
   );
 }

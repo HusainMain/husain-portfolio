@@ -1,4 +1,5 @@
 import { Hero } from "../components/home/Hero";
+import { PortfolioIntro } from "../components/home/PortfolioIntro";
 import { BuildStatements } from "../components/home/BuildStatements";
 import { WorkIndex } from "../components/home/WorkIndex";
 import { Evidence } from "../components/home/Evidence";
@@ -6,8 +7,6 @@ import { PhilosophyStrip } from "../components/home/PhilosophyStrip";
 import { Capabilities } from "../components/home/Capabilities";
 import { Contributions } from "../components/home/Contributions";
 import { ContactBand } from "../components/home/ContactBand";
-import { BrandTransition } from "../components/motion/BrandTransition";
-import { useBrandReveal } from "../lib/brandReveal";
 import { usePageMeta } from "../lib/meta";
 
 export default function Home() {
@@ -18,11 +17,10 @@ export default function Home() {
     path: "/",
   });
 
-  const { brandVisible, heroStarted, handleHero, handleComplete } = useBrandReveal();
-
   return (
     <>
-      <Hero started={heroStarted} />
+      <PortfolioIntro />
+      <Hero />
       <BuildStatements />
       <WorkIndex />
       <Evidence />
@@ -30,9 +28,6 @@ export default function Home() {
       <Capabilities />
       <Contributions />
       <ContactBand />
-      {brandVisible && (
-        <BrandTransition onHero={handleHero} onComplete={handleComplete} />
-      )}
     </>
   );
 }

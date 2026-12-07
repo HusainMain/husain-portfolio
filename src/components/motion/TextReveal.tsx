@@ -5,8 +5,8 @@ import { cn } from "../../lib/utils";
 interface TextRevealProps {
   children: ReactNode;
   /**
-   * When set, the reveal is gated on this boolean (e.g. brand transition
-   * on the homepage). When unset, the element reveals itself on scroll.
+   * When set, the reveal is gated on this boolean (e.g. waiting for an
+   * intro). When unset, the element reveals itself on scroll.
    */
   started?: boolean;
   /** Delay in seconds, relative to `started` flipping true or viewport entry. */

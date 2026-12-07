@@ -241,37 +241,29 @@
     50% { opacity: 1; transform: scaleX(1); }
   }
 
-  /* ---- First-visit cursor entry ---- */
-  /* Hold the page (and its scrollbar) behind the title card without a layout
-     shift: the padding replaces the width the scrollbar occupied. */
-  html.entry-active {
-    overflow: hidden;
-    padding-right: var(--entry-scrollbar, 0px);
-    background-color: var(--color-navy-900);
-  }
-
-  .entry-caret-blink {
-    animation: entry-caret-blink 0.9s steps(1, end) infinite;
-  }
-  @keyframes entry-caret-blink {
-    0%, 45% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-
-  /* Each letter takes a small breath once the word has been written: a soft
-     ripple that runs in reading order and settles back onto the baseline. */
-  .entry-letter-wave {
-    animation: entry-letter-wave 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes entry-letter-wave {
-    0% { transform: translateY(0); }
-    35% { transform: translateY(-0.045em); }
-    100% { transform: translateY(0); }
-  }
-
   /* ---- Pointer-only affordances ----
      The system-line cursor is a mouse flourish. Touch devices get the
-     plain default cursor even if the script's feature test is fooled. */
+     plain default cursor even if the script's feature test is fooled.
+     On fine-pointer devices, hide the default cursor so the custom
+     cursor (with trail) becomes the only visible cursor. */
+  @media (hover: hover) and (pointer: fine) {
+    body {
+      cursor: none;
+    }
+
+    /* Override browser default cursors on interactive elements */
+    a,
+    button,
+    [role="button"],
+    input,
+    select,
+    textarea,
+    [data-cursor-pull],
+    .footer-mascot * {
+      cursor: none;
+    }
+  }
+
   @media (hover: none), (pointer: coarse) {
     #custom-cursor {
       display: none !important;
@@ -878,12 +870,17 @@
     line-height: 1;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    cursor: pointer;
     transition:
       background-color 160ms ease,
       border-color 160ms ease,
       color 160ms ease,
       transform 120ms ease;
+  }
+
+  @media (pointer: coarse) {
+    .contact-dock__copy {
+      cursor: pointer;
+    }
   }
   @media (hover: hover) and (pointer: fine) {
     .contact-dock__copy:hover {

@@ -9,8 +9,8 @@ import { HeroName } from "./HeroName";
 
 /**
  * Hero — "The System Frame" (DESIGN_SYSTEM.md §8).
- * Entrance choreography is gated on `started` (driven by the homepage brand
- * transition); without it the hero reveals itself on scroll / immediately.
+ * The entrance choreography runs on mount; without `started` the pieces
+ * reveal themselves on scroll / immediately.
  */
 export function Hero({ started = true }: { started?: boolean }) {
   const { portrait } = site;

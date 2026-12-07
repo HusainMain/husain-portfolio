@@ -16,9 +16,8 @@ import { SystemFlowDiagram } from "./SystemFlowDiagram";
  * smaller viewports. Decorative only (aria-hidden), typed in the content layer.
  *
  * Entrance (Phase 6): kicker → eyebrow → masked heading → lead → paragraphs,
- * gated on `started` so the global one-shot brand transition can hand over
- * to the editorial hero on first visit. Parallax is desktop-only, ≤10px,
- * and never touches the body paragraphs.
+ * each revealing in order on mount. Parallax is desktop-only, ≤10px, and never
+ * touches the body paragraphs.
  *
  * Serif accents inside the philosophy paragraphs keep their colour while the
  * paragraph's words light one by one on scroll (WordReveal). The line is
