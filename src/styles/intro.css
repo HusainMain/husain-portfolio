@@ -1,0 +1,350 @@
+/* ==========================================================================
+   The Press Run — first-visit hero introduction
+   A cream sheet is registered, flooded with navy ink, set with type, and
+   pulled as the portrait plate until it is the live hero.
+
+   Decorative only. The real hero is rendered underneath and remains the
+   accessible source of truth; this overlay is aria-hidden and removed at the
+   seam. Transform, opacity and clip-path only.
+   ========================================================================== */
+
+.intro-stage {
+  position: fixed;
+  inset: var(--intro-top, 72px) 0 0 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--color-surface-page-subtle);
+  contain: layout paint style;
+}
+
+/* ---- Registration marks -------------------------------------------------- */
+
+.intro-crops {
+  position: absolute;
+  inset: 12px clamp(32px, 5vw, 48px);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.intro-crop {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--color-orange);
+  opacity: 0;
+  transform: scale(0.6);
+}
+.intro-crop--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.intro-crop--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.intro-crop--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.intro-crop--br {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+@media (max-width: 767px) {
+  .intro-crops {
+    inset: 10px 20px;
+  }
+  .intro-crop {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+/* ---- Ink bed ------------------------------------------------------------- */
+
+.intro-flood {
+  position: absolute;
+  z-index: 1;
+  background: var(--color-navy-900);
+  will-change: transform;
+}
+.intro-flood--left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--intro-rule-x, 70%);
+  transform: scaleX(0);
+  transform-origin: right center;
+}
+.intro-flood--right {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--intro-rule-x, 70%);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.intro-flood--up {
+  display: none;
+  inset: 0;
+  transform: scaleY(0);
+  transform-origin: bottom center;
+}
+
+/* ---- Paper debris -------------------------------------------------------- */
+
+.intro-flecks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.intro-fleck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.5px;
+}
+
+/* ---- The sheet and its printed contents ---------------------------------- */
+
+.intro-sheet-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-surface-page-subtle);
+}
+
+/* The site's structural hairlines live on body::after, which this opaque
+   sheet covers. Repeat them here so the seam has nothing to pop back in. */
+.intro-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: calc(min(100%, 1440px) - 2 * clamp(32px, 5vw, 48px));
+  margin-inline: auto;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--color-surface-grid) 0 1px,
+      transparent 1px calc(100% - 1px),
+      var(--color-surface-grid) calc(100% - 1px) 100%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 95px,
+      var(--color-surface-grid) 95px 96px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 575px,
+      var(--color-surface-grid-strong) 575px 576px
+    );
+}
+
+.intro-clone-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  will-change: transform;
+}
+
+.intro-clone-host {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-sorts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---- Type sorts ---------------------------------------------------------- */
+
+.intro-sort {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+.intro-sort-edge {
+  position: absolute;
+  inset: 0;
+  background: var(--color-navy-900);
+  transform: translate3d(5px, 7px, 0);
+}
+.intro-sort-face {
+  position: absolute;
+  inset: 0;
+  background: var(--color-canvas);
+  border: 1px solid rgba(22, 36, 61, 0.1);
+}
+.intro-sort-glyphs {
+  position: absolute;
+  white-space: nowrap;
+  color: var(--color-navy-900);
+}
+
+/* ---- The one orange carrier ---------------------------------------------- */
+
+.intro-rule {
+  position: absolute;
+  z-index: 4;
+  background: var(--color-orange);
+  will-change: transform;
+}
+.intro-rule--desktop {
+  top: 0;
+  left: var(--intro-rule-x, 70%);
+  width: 4px;
+  height: var(--intro-rule-h, 70%);
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+.intro-rule--mobile {
+  display: none;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.intro-reg {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: calc(var(--intro-rule-x, 70%) - 8px);
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transform: scale(0.6);
+}
+.intro-reg::before,
+.intro-reg::after {
+  content: "";
+  position: absolute;
+  background: var(--color-orange);
+}
+.intro-reg::before {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+.intro-reg::after {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+}
+
+.intro-eyebrow {
+  position: absolute;
+  top: var(--intro-eyebrow-y, 56px);
+  left: var(--intro-eyebrow-x, 48px);
+  z-index: 5;
+  width: var(--intro-eyebrow-w, auto);
+  max-width: calc(100% - 40px);
+  margin: 0;
+  color: var(--color-orange-deep);
+  pointer-events: none;
+}
+
+/* ---- Mobile cut ---------------------------------------------------------- */
+
+[data-mobile="true"] .intro-flood--left,
+[data-mobile="true"] .intro-flood--right,
+[data-mobile="true"] .intro-rule--desktop {
+  display: none;
+}
+[data-mobile="true"] .intro-flood--up {
+  display: block;
+}
+[data-mobile="true"] .intro-rule--mobile {
+  display: block;
+}
+[data-mobile="true"] .intro-sheet-mask {
+  clip-path: inset(100% 0 0 0);
+}
+[data-mobile="true"] .intro-reg {
+  right: 20px;
+  bottom: 10px;
+  left: auto;
+}
+[data-mobile="true"] .intro-sheet::after {
+  width: calc(100% - 40px);
+  opacity: 0.55;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .intro-sheet::after {
+    width: calc(min(100%, 720px) - 48px);
+  }
+}
+
+/* ---- The only visible control -------------------------------------------- */
+
+.intro-skip {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 9px 12px;
+  border: 1px solid rgba(22, 36, 61, 0.4);
+  background: var(--color-canvas);
+  color: var(--color-navy-900);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.intro-skip:hover {
+  background: var(--color-navy-900);
+  color: var(--color-cream);
+}
+.intro-skip span {
+  opacity: 0.55;
+}
+
+@media (max-width: 767px) {
+  .intro-skip {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-stage,
+  .intro-skip {
+    display: none !important;
+  }
+}
